@@ -1,0 +1,23 @@
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version: {description: "Version, like 1.0.0", required: true}
+      sha256: {description: "SHA-256 of the whole zip", required: true}
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      V: ${{ inputs.version }}
+      SUM: ${{ inputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: parts}
+      - run: |
+          cat part-* > "LATE-Shop-$V.zip"
+          echo "$SUM  LATE-Shop-$V.zip" | sha256sum -c -
+          gh release create "v$V" "LATE-Shop-$V.zip" --target main --title "LATE Shop $V" --notes "LATE Shop for Windows 10 and 11. Activate it with your account: https://late-assistant.com/late-shop"
